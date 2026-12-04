@@ -98,6 +98,8 @@ int store_delete(store_t *st, const char *id, session_t **out)
 			else
 				session_destroy(cur->sess);
 
+			cur->sess = NULL;
+			cur->next = NULL;
 			free(cur);
 			return (1);
 		}
@@ -116,15 +118,20 @@ void store_destroy(store_t *st)
 		return;
 
 	cur = st->head;
+	st->head = NULL;
+
 	while (cur)
 	{
 		next = cur->next;
 
-		session_destroy(cur->sess);
-
+		if (cur->sess)
+		{
+			session_destroy(cur->sess);
+			cur->sess = NULL;
+		}
+		cur->next = NULL;
 		free(cur);
 
 		cur = next;
 	}
-	st->head = NULL;
 }
